@@ -10,23 +10,21 @@
     <ul id="discord-members-list" class="members-list"></ul>
   </div>
 </aside>
+
 <script>
 async function loadDiscordWidget() {
-  const SERVER_ID = "YOUR_SERVER_ID";
-  const container = document.getElementById("discord-widget-container");
+  const SERVER_ID = "1402419892120059904"; // ✅ Your real server ID
   const list = document.getElementById("discord-members-list");
   const countEl = document.getElementById("discord-online-count");
   const joinBtn = document.getElementById("discord-join-button");
 
   try {
-    const res = await fetch(`https://discord.com/api/guilds/$1402419892120059904/widget.json`);
+    const res = await fetch(`https://discord.com/api/guilds/${SERVER_ID}/widget.json`);
     const data = await res.json();
 
-    // Update online count and invite
     countEl.textContent = data.presence_count;
     joinBtn.href = data.instant_invite;
 
-    // Add each member
     list.innerHTML = data.members
       .slice(0, 10)
       .map(member => `
@@ -53,6 +51,7 @@ async function loadDiscordWidget() {
 
 loadDiscordWidget();
 </script>
+
 <style>
 .discord-sidebar {
   background: #111827;
