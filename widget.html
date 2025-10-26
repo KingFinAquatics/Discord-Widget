@@ -1,0 +1,125 @@
+<aside class="discord-sidebar">
+  <div id="discord-widget-container">
+    <div class="discord-header">
+      <div class="header-text">
+        <h3>Join our <span>Discord!</span></h3>
+        <p><span id="discord-online-count">0</span> online members</p>
+      </div>
+      <a id="discord-join-button" class="discord-btn" target="_blank" rel="noopener noreferrer">Join Now</a>
+    </div>
+    <ul id="discord-members-list" class="members-list"></ul>
+  </div>
+</aside>
+<script>
+async function loadDiscordWidget() {
+  const SERVER_ID = "YOUR_SERVER_ID";
+  const container = document.getElementById("discord-widget-container");
+  const list = document.getElementById("discord-members-list");
+  const countEl = document.getElementById("discord-online-count");
+  const joinBtn = document.getElementById("discord-join-button");
+
+  try {
+    const res = await fetch(`https://discord.com/api/guilds/$1402419892120059904/widget.json`);
+    const data = await res.json();
+
+    // Update online count and invite
+    countEl.textContent = data.presence_count;
+    joinBtn.href = data.instant_invite;
+
+    // Add each member
+    list.innerHTML = data.members
+      .slice(0, 10)
+      .map(member => `
+        <li>
+          <div class="member-avatar">
+            <img src="${member.avatar_url}" alt="${member.username}">
+            ${member.status === "online" ? '<span class="online-indicator"></span>' : ''}
+          </div>
+          <span class="member-name">${member.username}</span>
+        </li>
+      `)
+      .join("");
+
+    list.innerHTML += `
+      <li class="more-members-link">
+        <p>and more in our <a href="${data.instant_invite}" target="_blank" rel="noopener noreferrer">Discord!</a></p>
+      </li>
+    `;
+  } catch (err) {
+    console.error("Discord widget failed to load:", err);
+    list.innerHTML = `<li><p>Unable to load Discord members.</p></li>`;
+  }
+}
+
+loadDiscordWidget();
+</script>
+<style>
+.discord-sidebar {
+  background: #111827;
+  border-radius: 12px;
+  padding: 1rem;
+  width: 320px;
+  font-family: system-ui, sans-serif;
+  color: #fff;
+}
+.discord-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: .75rem;
+}
+.discord-header h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.discord-header span { color: #f87171; }
+.discord-btn {
+  background: #5865F2;
+  color: white;
+  padding: .4rem .8rem;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 600;
+}
+.members-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 450px;
+  overflow-y: auto;
+}
+.members-list li {
+  display: flex;
+  align-items: center;
+  margin-bottom: .4rem;
+}
+.member-avatar {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  margin-right: .5rem;
+}
+.member-avatar img {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+.online-indicator {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  width: 8px;
+  height: 8px;
+  background: #43B581;
+  border: 2px solid #111827;
+  border-radius: 50%;
+}
+.more-members-link {
+  margin-top: .5rem;
+  font-size: .85rem;
+}
+.more-members-link a {
+  color: #f87171;
+  text-decoration: none;
+}
+</style>
